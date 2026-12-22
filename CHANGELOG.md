@@ -1,3 +1,9 @@
+## 1.19.4 (2026-12-22)
+
+### Other changes
+
+- Add December 2026 model prices \(\#56\) (70dc2b4)
+
 ## 1.19.3 (2026-11-13)
 
 ### Other changes
