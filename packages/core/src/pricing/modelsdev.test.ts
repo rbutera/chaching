@@ -86,9 +86,9 @@ describe('resolveModelsDevPrice', () => {
 		expect(p!.input_cost_per_token).not.toBe(1.07e-6);
 	});
 
-	it('opus family fallback resolves to the newest Opus, claude-opus-5-5 (not order-dependent)', () => {
+	it('opus family fallback resolves to the newest Opus, claude-opus-5-6 (not order-dependent)', () => {
 		// An unknown opus-family id with no exact/normalised hit must fall back to
-		// the explicit representative (claude-opus-5-5: input 4, output 20 /Mtok),
+		// the explicit representative (claude-opus-5-6: input 4, output 20 /Mtok),
 		// NOT the first /opus/i key by insertion order (claude-opus-4-5).
 		const p = resolveModelsDevPrice('anthropic', 'opus-some-unreleased-variant');
 		expect(p).not.toBeNull();

@@ -34,9 +34,9 @@ export function windowModelsPresent(
  * the default target lands on a genuinely lighter model.
  */
 export const CANONICAL_ALT_TARGETS: readonly string[] = [
-	'claude-haiku-4-5',
-	'claude-sonnet-4-6',
-	'gpt-5-codex'
+	'claude-haiku-5-5',
+	'claude-sonnet-5-6',
+	'gpt-6.2-sol'
 ];
 
 /**

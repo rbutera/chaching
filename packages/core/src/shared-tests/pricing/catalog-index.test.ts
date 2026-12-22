@@ -32,11 +32,11 @@ const realistic = mergeCatalogs(
 function legacyCandidates(catalog: PricingCatalog, input: Pick<BillingInput, 'provider' | 'model'>) {
 	const aliases: Record<string, string> = { 'cursor-acp': 'anthropic', 'openai-codex': 'openai', moonshot: 'moonshotai', kimi: 'moonshotai' };
 	const families: [RegExp, string][] = [
-		[/(?:^|[-./])fable(?:-|$)/i, 'claude-fable-5-1'],
-		[/(?:^|[-./])mythos(?:-|$)/i, 'claude-mythos-5-1'],
-		[/(?:^|[-./])opus(?:-|$)/i, 'claude-opus-5-5'],
-		[/(?:^|[-./])sonnet(?:-|$)/i, 'claude-sonnet-4-6'],
-		[/(?:^|[-./])haiku(?:-|$)/i, 'claude-haiku-4-5']
+		[/(?:^|[-./])fable(?:-|$)/i, 'claude-fable-5-2'],
+		[/(?:^|[-./])mythos(?:-|$)/i, 'claude-mythos-5-2'],
+		[/(?:^|[-./])opus(?:-|$)/i, 'claude-opus-5-6'],
+		[/(?:^|[-./])sonnet(?:-|$)/i, 'claude-sonnet-5-6'],
+		[/(?:^|[-./])haiku(?:-|$)/i, 'claude-haiku-5-5']
 	];
 	const provider = aliases[input.provider] ?? input.provider;
 	const ids = [input.model, ...(normalizeModelID(input.model) ? [normalizeModelID(input.model)!] : [])];
