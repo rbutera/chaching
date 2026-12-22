@@ -1,7 +1,7 @@
 {
   "_meta": {
     "source": "models.dev",
-    "snapshot_date": "2026-11-08"
+    "snapshot_date": "2026-12-22"
   },
   "providers": {
     "opencode": {
@@ -655,9 +655,9 @@
         "gemini-3.7-flash": {
           "name": "Gemini 3.7 Flash",
           "cost": {
-            "input": 1.5,
-            "output": 7.5,
-            "cache_read": 0.15
+            "input": 0.75,
+            "output": 3.75,
+            "cache_read": 0.075
           }
         },
         "deepseek-v4-flash-vision-exp": {
@@ -671,9 +671,9 @@
         "glm-5.3": {
           "name": "GLM-5.3",
           "cost": {
-            "input": 1.4,
-            "output": 4.4,
-            "cache_read": 0.26
+            "input": 0.56,
+            "output": 1.76,
+            "cache_read": 0.104
           }
         },
         "ling-3.0-tiny-free": {
@@ -705,7 +705,7 @@
           "cost": {
             "input": 2,
             "output": 10,
-            "cache_read": 0.2,
+            "cache_read": 0.1,
             "cache_write": 2.5
           }
         },
@@ -807,7 +807,7 @@
           }
         },
         "deepseek-v4.1-flash-free": {
-          "name": "DeepSeek V4.1 Flash Free",
+          "name": "DeepSeek V4.1 Flash 1214 Free",
           "cost": {
             "input": 0,
             "output": 0,
@@ -832,11 +832,11 @@
           }
         },
         "deepseek-v4.1-flash": {
-          "name": "DeepSeek V4.1 Flash",
+          "name": "DeepSeek V4.1 Flash 1214",
           "cost": {
-            "input": 0.3,
-            "output": 1.2,
-            "cache_read": 0.006
+            "input": 0.12,
+            "output": 0.48,
+            "cache_read": 0.0024
           }
         },
         "gpt-6-sol": {
@@ -916,9 +916,9 @@
         "gemini-3.8-flash": {
           "name": "Gemini 3.8 Flash",
           "cost": {
-            "input": 1.5,
-            "output": 7.5,
-            "cache_read": 0.15
+            "input": 0.75,
+            "output": 3.75,
+            "cache_read": 0.075
           }
         },
         "ling-3.1-flash-free": {
@@ -998,9 +998,9 @@
         "gemini-3.6-flash": {
           "name": "Gemini 3.6 Flash",
           "cost": {
-            "input": 1.5,
-            "output": 7.5,
-            "cache_read": 0.15
+            "input": 0.75,
+            "output": 3.75,
+            "cache_read": 0.075
           }
         },
         "claude-opus-5": {
@@ -1082,9 +1082,9 @@
         "gemini-4-argon": {
           "name": "Gemini 4 Argon",
           "cost": {
-            "input": 2,
-            "output": 10,
-            "cache_read": 0.1
+            "input": 4,
+            "output": 20,
+            "cache_read": 0.2
           }
         },
         "grok-4.7": {
@@ -1101,6 +1101,267 @@
             "input": 0.3,
             "output": 2.5,
             "cache_read": 0.03
+          }
+        },
+        "claude-fable-5-2": {
+          "name": "Claude Fable 5.2",
+          "cost": {
+            "input": 8,
+            "output": 40,
+            "cache_read": 0.2,
+            "cache_write": 10
+          }
+        },
+        "gemini-4-hydrogen": {
+          "name": "Gemini 4 Hydrogen",
+          "cost": {
+            "input": 1.5,
+            "output": 7.5,
+            "cache_read": 0.075
+          }
+        },
+        "gpt-6.2-astra": {
+          "name": "GPT-6.2 Astra",
+          "cost": {
+            "input": 8,
+            "output": 40,
+            "cache_read": 0.4,
+            "cache_write": 10
+          }
+        },
+        "gpt-6.2-sol": {
+          "name": "GPT-6.2 Sol",
+          "cost": {
+            "input": 2,
+            "output": 10,
+            "cache_read": 0.1,
+            "cache_write": 2.5
+          }
+        },
+        "hy4-flash-free": {
+          "name": "Hy4 flash Free",
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cache_read": 0
+          }
+        },
+        "gemini-4-carbon": {
+          "name": "Gemini 4 Carbon",
+          "cost": {
+            "input": 4,
+            "output": 20,
+            "cache_read": 0.2
+          }
+        },
+        "gemini-helium": {
+          "name": "Gemini Helium",
+          "cost": {
+            "input": 1.5,
+            "output": 7.5,
+            "cache_read": 0.075
+          }
+        },
+        "glm-5.3-fast": {
+          "name": "GLM-5.3 Fast",
+          "cost": {
+            "input": 2.8,
+            "output": 8.8,
+            "cache_read": 0.52
+          }
+        },
+        "subq-savant-1.4-free": {
+          "name": "SubQ Savant 1.4 Free",
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cache_read": 0
+          }
+        },
+        "qwen4-max-free": {
+          "name": "Qwen4 Max Free",
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cache_read": 0,
+            "cache_write": 0
+          }
+        },
+        "longcat-2.5-free": {
+          "name": "LongCat 2.5 Free",
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cache_read": 0
+          }
+        },
+        "gemini-4-neon": {
+          "name": "Gemini 4 Neon",
+          "cost": {
+            "input": 3,
+            "output": 15,
+            "cache_read": 0.15
+          }
+        },
+        "nemotron-3.5-super-vl": {
+          "name": "Nemotron 3.5 Super VL",
+          "cost": {
+            "input": 0.15,
+            "output": 0.5,
+            "cache_read": 0.02
+          }
+        },
+        "muse-ember-1.1": {
+          "name": "Muse Ember 1.1",
+          "cost": {
+            "input": 0.07,
+            "output": 0.35,
+            "cache_read": 0.002
+          }
+        },
+        "seaglass-alpha-free": {
+          "name": "Seaglass Alpha Free",
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cache_read": 0
+          }
+        },
+        "kimi-k3.1-pro-fast": {
+          "name": "Kimi K3.1 Pro Fast",
+          "cost": {
+            "input": 4,
+            "output": 20,
+            "cache_read": 0.4,
+            "cache_write": 4
+          }
+        },
+        "tinsel-alpha-free": {
+          "name": "Tinsel Alpha Free",
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cache_read": 0
+          }
+        },
+        "gpt-6.3-astra": {
+          "name": "GPT-6.3 Astra",
+          "cost": {
+            "input": 8,
+            "output": 40,
+            "cache_read": 0.4,
+            "cache_write": 10
+          }
+        },
+        "deepseek-v4.1-flash-ultra-fast": {
+          "name": "DeepSeek V4.1 Flash 1214 Ultra Fast",
+          "cost": {
+            "input": 1.2,
+            "output": 4.8,
+            "cache_read": 0.024
+          }
+        },
+        "deepseek-v4.1-flash-fast": {
+          "name": "DeepSeek V4.1 Flash 1214 Fast",
+          "cost": {
+            "input": 0.6,
+            "output": 2.4,
+            "cache_read": 0.012
+          }
+        },
+        "flint-v1.1-free": {
+          "name": "Flint 1.1 Free",
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cache_read": 0
+          }
+        },
+        "claude-sonnet-5-6": {
+          "name": "Claude Sonnet 5.6",
+          "cost": {
+            "input": 2,
+            "output": 10,
+            "cache_read": 0.1,
+            "cache_write": 2.5
+          }
+        },
+        "kimi-k3.1-pro": {
+          "name": "Kimi K3.1 Pro",
+          "cost": {
+            "input": 2,
+            "output": 10,
+            "cache_read": 0.2,
+            "cache_write": 2
+          }
+        },
+        "muse-ember-1.0": {
+          "name": "Muse Ember 1.0",
+          "cost": {
+            "input": 0.1,
+            "output": 0.5,
+            "cache_read": 0.004,
+            "cache_write": 0
+          }
+        },
+        "muse-ember-1.1-free": {
+          "name": "Muse Ember 1.1 Free",
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cache_read": 0
+          }
+        },
+        "minimax-m3.1-flash": {
+          "name": "MiniMax M3.1 Flash",
+          "cost": {
+            "input": 0.15,
+            "output": 0.6,
+            "cache_read": 0.015,
+            "cache_write": 0.15
+          }
+        },
+        "claude-opus-5-6": {
+          "name": "Claude Opus 5.6",
+          "cost": {
+            "input": 4,
+            "output": 20,
+            "cache_read": 0.2,
+            "cache_write": 5
+          }
+        },
+        "hy4": {
+          "name": "Hy4",
+          "cost": {
+            "input": 0.834,
+            "output": 2.501,
+            "cache_read": 0.042
+          }
+        },
+        "tidepool-alpha-free": {
+          "name": "Tidepool Alpha Free",
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cache_read": 0
+          }
+        },
+        "qwen3.8-omni-flash": {
+          "name": "Qwen3.8 Omni Flash",
+          "cost": {
+            "input": 0.113,
+            "output": 0.382,
+            "cache_read": 0.014,
+            "cache_write": 0.113
+          }
+        },
+        "amazon-ergo-1.0": {
+          "name": "Amazon Ergo 1.0",
+          "cost": {
+            "input": 1.1,
+            "output": 3.3,
+            "cache_read": 0.033,
+            "cache_write": 1.375
           }
         }
       }
@@ -1355,7 +1616,7 @@
           }
         },
         "deepseek-v4.1-flash": {
-          "name": "DeepSeek V4.1 Flash",
+          "name": "DeepSeek V4.1 Flash 1214",
           "cost": {
             "input": 0.15,
             "output": 0.6,
@@ -1515,9 +1776,9 @@
         "gemini-4-argon": {
           "name": "Gemini 4 Argon",
           "cost": {
-            "input": 2,
-            "output": 10,
-            "cache_read": 0.1
+            "input": 4,
+            "output": 20,
+            "cache_read": 0.2
           }
         },
         "grok-4.7": {
@@ -1526,6 +1787,129 @@
             "input": 2,
             "output": 6,
             "cache_read": 0.5
+          }
+        },
+        "hungerg-free": {
+          "name": "HungerG Free",
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cache_read": 0
+          }
+        },
+        "hy4-flash": {
+          "name": "Hy4 flash",
+          "cost": {
+            "input": 0.07,
+            "output": 0.281,
+            "cache_read": 0.003
+          }
+        },
+        "glm-5.4": {
+          "name": "GLM-5.4",
+          "cost": {
+            "input": 1.4,
+            "output": 4.4,
+            "cache_read": 0.26
+          }
+        },
+        "step-5": {
+          "name": "Step 5",
+          "cost": {
+            "input": 1,
+            "output": 2.7,
+            "cache_read": 0.1
+          }
+        },
+        "glm-5.3-fast": {
+          "name": "GLM-5.3 Fast",
+          "cost": {
+            "input": 2.8,
+            "output": 8.8,
+            "cache_read": 0.52
+          }
+        },
+        "subq-savant-1.4-free": {
+          "name": "SubQ Savant 1.4 Free",
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cache_read": 0
+          }
+        },
+        "longcat-2.5-free": {
+          "name": "LongCat 2.5 Free",
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cache_read": 0
+          }
+        },
+        "qwen4-max": {
+          "name": "Qwen4 Max",
+          "cost": {
+            "input": 1.5,
+            "output": 4.5,
+            "cache_read": 0.075,
+            "cache_write": 1.875
+          }
+        },
+        "muse-ember-1.1": {
+          "name": "Muse Ember 1.1",
+          "cost": {
+            "input": 0.07,
+            "output": 0.35,
+            "cache_read": 0.002
+          }
+        },
+        "kimi-k3.1-pro-fast": {
+          "name": "Kimi K3.1 Pro Fast",
+          "cost": {
+            "input": 4,
+            "output": 20,
+            "cache_read": 0.4,
+            "cache_write": 4
+          }
+        },
+        "longcat-2.5": {
+          "name": "LongCat-2.5",
+          "cost": {
+            "input": 0.3,
+            "output": 1.2,
+            "cache_read": 0.006,
+            "cache_write": 0
+          }
+        },
+        "deepseek-v4.1-flash-fast": {
+          "name": "DeepSeek V4.1 Flash 1214 Fast",
+          "cost": {
+            "input": 0.3,
+            "output": 1.2,
+            "cache_read": 0.006
+          }
+        },
+        "minimax-m4": {
+          "name": "MiniMax M4",
+          "cost": {
+            "input": 0.8,
+            "output": 3.1,
+            "cache_read": 0.05
+          }
+        },
+        "muse-ember-1.1-free": {
+          "name": "Muse Ember 1.1 Free",
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cache_read": 0
+          }
+        },
+        "beam-contributor": {
+          "name": "Beam Contributor",
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cache_read": 0
           }
         }
       }
@@ -1824,10 +2208,10 @@
         "gpt-5.6": {
           "name": "GPT-5.6",
           "cost": {
-            "input": 4,
-            "output": 20,
-            "cache_read": 0.4,
-            "cache_write": 5
+            "input": 5,
+            "output": 30,
+            "cache_read": 0.5,
+            "cache_write": 6.25
           }
         },
         "o3-deep-research": {
@@ -1911,10 +2295,10 @@
         "gpt-5.6-sol": {
           "name": "GPT-5.6 Sol",
           "cost": {
-            "input": 4,
-            "output": 20,
-            "cache_read": 0.4,
-            "cache_write": 5
+            "input": 5,
+            "output": 30,
+            "cache_read": 0.5,
+            "cache_write": 6.25
           }
         },
         "o3-pro": {
@@ -1997,10 +2381,98 @@
         "gpt-daybreak-blue-latest": {
           "name": "Daybreak Blue",
           "cost": {
-            "input": 4,
-            "output": 20,
+            "input": 5,
+            "output": 30,
+            "cache_read": 0.5,
+            "cache_write": 6.25
+          }
+        },
+        "gpt-6.2-astra": {
+          "name": "GPT-6.2 Astra",
+          "cost": {
+            "input": 8,
+            "output": 40,
             "cache_read": 0.4,
-            "cache_write": 5
+            "cache_write": 10
+          }
+        },
+        "gpt-6.2-sol": {
+          "name": "GPT-6.2 Sol",
+          "cost": {
+            "input": 2,
+            "output": 10,
+            "cache_read": 0.1,
+            "cache_write": 2.5
+          }
+        },
+        "gpt-6.2-astra-healthcare": {
+          "name": "GPT-6.2 Astra Healthcare",
+          "cost": {
+            "input": 8,
+            "output": 40,
+            "cache_read": 0.4,
+            "cache_write": 10
+          }
+        },
+        "gpt-6.1-terra-healthcare": {
+          "name": "GPT-6.1 Terra Healthcare",
+          "cost": {
+            "input": 1,
+            "output": 5,
+            "cache_read": 0.05,
+            "cache_write": 1.25
+          }
+        },
+        "gpt-6.2-sol-healthcare": {
+          "name": "GPT-6.2 Sol Healthcare",
+          "cost": {
+            "input": 2,
+            "output": 10,
+            "cache_read": 0.1,
+            "cache_write": 2.5
+          }
+        },
+        "gpt-6-astra-healthcare": {
+          "name": "GPT-6 Astra Healthcare",
+          "cost": {
+            "input": 10,
+            "output": 50,
+            "cache_read": 1
+          }
+        },
+        "gpt-6.1-sol-healthcare": {
+          "name": "GPT-6.1 Sol Healthcare",
+          "cost": {
+            "input": 2,
+            "output": 10,
+            "cache_read": 0.1
+          }
+        },
+        "gpt-6.3-astra": {
+          "name": "GPT-6.3 Astra",
+          "cost": {
+            "input": 8,
+            "output": 40,
+            "cache_read": 0.4,
+            "cache_write": 10
+          }
+        },
+        "gpt-6-luna-healthcare": {
+          "name": "GPT-6 Luna Healthcare",
+          "cost": {
+            "input": 0.1,
+            "output": 0.5,
+            "cache_read": 0.01,
+            "cache_write": 0.125
+          }
+        },
+        "gpt-6.3-astra-healthcare": {
+          "name": "GPT-6.3 Astra Healthcare",
+          "cost": {
+            "input": 8,
+            "output": 40,
+            "cache_read": 0.4,
+            "cache_write": 10
           }
         }
       }
@@ -2176,6 +2648,33 @@
             "output": 50,
             "cache_read": 0.25,
             "cache_write": 12.5
+          }
+        },
+        "claude-fable-5-2": {
+          "name": "Claude Fable 5.2",
+          "cost": {
+            "input": 8,
+            "output": 40,
+            "cache_read": 0.2,
+            "cache_write": 10
+          }
+        },
+        "claude-sonnet-5-6": {
+          "name": "Claude Sonnet 5.6",
+          "cost": {
+            "input": 2,
+            "output": 10,
+            "cache_read": 0.1,
+            "cache_write": 2.5
+          }
+        },
+        "claude-opus-5-6": {
+          "name": "Claude Opus 5.6",
+          "cost": {
+            "input": 4,
+            "output": 20,
+            "cache_read": 0.2,
+            "cache_write": 5
           }
         }
       }
@@ -2446,6 +2945,31 @@
             "cache_read": 0.075,
             "cache_write": 0
           }
+        },
+        "glm-5.4": {
+          "name": "GLM-5.4",
+          "cost": {
+            "input": 1.4,
+            "output": 4.4,
+            "cache_read": 0.26,
+            "cache_write": 0
+          }
+        },
+        "glm-4-32b-0414-128k": {
+          "name": "GLM-4-32B-0414-128K",
+          "cost": {
+            "input": 0.1,
+            "output": 0.1
+          }
+        },
+        "glm-5.3-flashx-legal": {
+          "name": "GLM-5.3-FlashX-Legal",
+          "cost": {
+            "input": 0.37,
+            "output": 1.25,
+            "cache_read": 0.075,
+            "cache_write": 0
+          }
         }
       }
     },
@@ -2455,8 +2979,7 @@
           "name": "Nano Banana",
           "cost": {
             "input": 0.3,
-            "output": 30,
-            "cache_read": 0.075
+            "output": 2.5
           }
         },
         "gemini-2.5-flash-preview-tts": {
@@ -2545,9 +3068,9 @@
         "gemini-2.5-pro": {
           "name": "Gemini 2.5 Pro",
           "cost": {
-            "input": 1.25,
-            "output": 10,
-            "cache_read": 0.125
+            "input": 1.5,
+            "output": 7.5,
+            "cache_read": 0.15
           }
         },
         "gemini-omni-flash-preview": {
@@ -2583,9 +3106,9 @@
         "gemini-flash-latest": {
           "name": "Gemini Flash Latest",
           "cost": {
-            "input": 0.75,
-            "output": 3.75,
-            "cache_read": 0.075
+            "input": 1.5,
+            "output": 7.5,
+            "cache_read": 0.15
           }
         },
         "gemini-2.5-flash": {
@@ -2615,9 +3138,9 @@
         "gemini-3.7-flash": {
           "name": "Gemini 3.7 Flash",
           "cost": {
-            "input": 0.75,
-            "output": 3.75,
-            "cache_read": 0.075
+            "input": 1.5,
+            "output": 7.5,
+            "cache_read": 0.15
           }
         },
         "gemini-pro-latest": {
@@ -2662,7 +3185,7 @@
           "name": "Nano Banana 2 Lite",
           "cost": {
             "input": 0.25,
-            "output": 30
+            "output": 1.5
           }
         },
         "gemini-2.5-computer-use-preview-10-2025": {
@@ -2676,7 +3199,7 @@
           "name": "Nano Banana Pro",
           "cost": {
             "input": 2,
-            "output": 120
+            "output": 12
           }
         },
         "gemini-3.5-live-translate-preview": {
@@ -2690,7 +3213,7 @@
           "name": "Nano Banana 2",
           "cost": {
             "input": 0.5,
-            "output": 60
+            "output": 3
           }
         },
         "gemini-embedding-2": {
@@ -2710,17 +3233,17 @@
         "gemini-3.8-flash": {
           "name": "Gemini 3.8 Flash",
           "cost": {
-            "input": 0.75,
-            "output": 3.75,
-            "cache_read": 0.075
+            "input": 1.5,
+            "output": 7.5,
+            "cache_read": 0.15
           }
         },
         "gemini-3.6-flash": {
           "name": "Gemini 3.6 Flash",
           "cost": {
-            "input": 0.75,
-            "output": 3.75,
-            "cache_read": 0.075
+            "input": 1.5,
+            "output": 7.5,
+            "cache_read": 0.15
           }
         },
         "gemini-3.1-flash-live-preview": {
@@ -2733,9 +3256,9 @@
         "gemini-4-argon": {
           "name": "Gemini 4 Argon",
           "cost": {
-            "input": 2,
-            "output": 10,
-            "cache_read": 0.1
+            "input": 4,
+            "output": 20,
+            "cache_read": 0.2
           }
         },
         "gemini-3.5-flash-lite": {
@@ -2744,6 +3267,52 @@
             "input": 0.3,
             "output": 2.5,
             "cache_read": 0.03
+          }
+        },
+        "gemini-4-hydrogen": {
+          "name": "Gemini 4 Hydrogen",
+          "cost": {
+            "input": 1.5,
+            "output": 7.5,
+            "cache_read": 0.075
+          }
+        },
+        "gemini-4-carbon": {
+          "name": "Gemini 4 Carbon",
+          "cost": {
+            "input": 4,
+            "output": 20,
+            "cache_read": 0.2
+          }
+        },
+        "gemini-helium": {
+          "name": "Gemini Helium",
+          "cost": {
+            "input": 1.5,
+            "output": 7.5,
+            "cache_read": 0.075
+          }
+        },
+        "gemini-4-neon": {
+          "name": "Gemini 4 Neon",
+          "cost": {
+            "input": 3,
+            "output": 15,
+            "cache_read": 0.15
+          }
+        },
+        "gemma-4-26b-a4b-it": {
+          "name": "Gemma 4 26B A4B IT",
+          "cost": {
+            "input": 0,
+            "output": 0
+          }
+        },
+        "gemma-4-31b-it": {
+          "name": "Gemma 4 31B IT",
+          "cost": {
+            "input": 0,
+            "output": 0
           }
         }
       }

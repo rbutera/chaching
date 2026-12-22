@@ -65,21 +65,21 @@ describe('cost resolution', () => {
 
 	it('prices the three GPT-5.6 tiers at their exact standard rates', () => {
 		const standard = { input: 100_000, output: 100_000, cacheCreation: 0, cacheRead: 100_000 };
-		expect(computeCost('gpt-5.6-sol', standard)).toBeCloseTo(2.44);
+		expect(computeCost('gpt-5.6-sol', standard)).toBeCloseTo(3.55);
 		expect(computeCost('gpt-5.6-terra', standard)).toBeCloseTo(1.42);
 		expect(computeCost('gpt-5.6-luna', standard)).toBeCloseTo(0.142);
 	});
 
 	it('bills explicit GPT-5.6 cache writes at 1.25x without inferring them', () => {
 		const explicitWrite = { input: 0, output: 0, cacheCreation: 100_000, cacheRead: 0 };
-		expect(computeCost('gpt-5.6-sol', explicitWrite, 0, 0, 100_000)).toBeCloseTo(0.5);
+		expect(computeCost('gpt-5.6-sol', explicitWrite, 0, 0, 100_000)).toBeCloseTo(0.625);
 		expect(computeCost('gpt-5.6-sol', { ...explicitWrite, cacheCreation: 0 }, 0, 0, 100_000)).toBe(0);
 	});
 
 	it('applies long-context pricing strictly above 272k prompt tokens', () => {
 		const request = { input: 172_000, output: 10_000, cacheCreation: 0, cacheRead: 100_000 };
-		expect(computeCost('gpt-5.6-sol', request, 0, 0, 272_000)).toBeCloseTo(0.928);
-		expect(computeCost('gpt-5.6-sol', request, 0, 0, 272_001)).toBeCloseTo(1.756);
+		expect(computeCost('gpt-5.6-sol', request, 0, 0, 272_000)).toBeCloseTo(1.21);
+		expect(computeCost('gpt-5.6-sol', request, 0, 0, 272_001)).toBeCloseTo(2.27);
 	});
 
 	it('counts cached input toward the long-context boundary', () => {
@@ -91,6 +91,18 @@ describe('cost resolution', () => {
 		const tokens = { input: 1_000_000, output: 1_000_000, cacheCreation: 2_000_000, cacheRead: 1_000_000 };
 		// $4 in + $20 out + $5 5m write + $8 1h write + $0.20 read
 		expect(computeCost('claude-opus-5-5', tokens, 1_000_000, 1_000_000)).toBeCloseTo(37.2);
+	});
+
+	it('prices the December 2026 models at their published rates', () => {
+		const million = { input: 1_000_000, output: 1_000_000, cacheCreation: 2_000_000, cacheRead: 1_000_000 };
+		// in + out + 5m write + 1h write + read
+		expect(computeCost('claude-fable-5-2', million, 1_000_000, 1_000_000)).toBeCloseTo(8 + 40 + 10 + 16 + 0.2);
+		expect(computeCost('claude-opus-5-6', million, 1_000_000, 1_000_000)).toBeCloseTo(4 + 20 + 5 + 8 + 0.2);
+		expect(computeCost('claude-sonnet-5-6', million, 1_000_000, 1_000_000)).toBeCloseTo(2 + 10 + 2.5 + 4 + 0.1);
+		const codex = { input: 100_000, output: 10_000, cacheCreation: 0, cacheRead: 100_000 };
+		expect(computeCost('gpt-6.3-astra', codex)).toBeCloseTo(0.8 + 0.4 + 0.04);
+		expect(computeCost('gpt-6.2-astra', codex)).toBeCloseTo(0.8 + 0.4 + 0.04);
+		expect(computeCost('gpt-6.2-sol', codex)).toBeCloseTo(0.2 + 0.1 + 0.01);
 	});
 
 	it('counts cache writes of either TTL toward the Haiku 5.5 100K prompt tier', () => {

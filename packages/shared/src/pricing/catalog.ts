@@ -392,11 +392,11 @@ export function priceEntry(rates: Rates): PriceEntry {
 	};
 }
 const families: [RegExp, string][] = [
-	[/(?:^|[-./])fable(?:-|$)/i, 'claude-fable-5-1'],
-	[/(?:^|[-./])mythos(?:-|$)/i, 'claude-mythos-5-1'],
-	[/(?:^|[-./])opus(?:-|$)/i, 'claude-opus-5-5'],
-	[/(?:^|[-./])sonnet(?:-|$)/i, 'claude-sonnet-4-6'],
-	[/(?:^|[-./])haiku(?:-|$)/i, 'claude-haiku-4-5']
+	[/(?:^|[-./])fable(?:-|$)/i, 'claude-fable-5-2'],
+	[/(?:^|[-./])mythos(?:-|$)/i, 'claude-mythos-5-2'],
+	[/(?:^|[-./])opus(?:-|$)/i, 'claude-opus-5-6'],
+	[/(?:^|[-./])sonnet(?:-|$)/i, 'claude-sonnet-5-6'],
+	[/(?:^|[-./])haiku(?:-|$)/i, 'claude-haiku-5-5']
 ];
 /** Cross-provider fallbacks tried, in order, after the record's own provider misses. */
 const fallbackProviders = [

@@ -23,7 +23,7 @@ function open() {
 }
 it('retains current contributions, repairs down and up once, and recovers complete mixed hours after reopen', () => {
 	const { store, path } = open();
-	const estimated = record('estimated', 'claude-sonnet-future', catalog('claude-sonnet-4-6', 10));
+	const estimated = record('estimated', 'claude-sonnet-future', catalog('claude-sonnet-5-6', 10));
 	const missing = record('missing', 'unknown-new-model', catalog('unrelated', 1));
 	const exact = record('exact', 'existing-model', catalog('existing-model', 3));
 	expect(estimated.valuation?.kind).toBe('estimated'); expect(missing.cost).toBeNull();
