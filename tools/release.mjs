@@ -90,7 +90,7 @@ async function registry(version) {
   assert(response.ok, `Registry returned ${response.status}`);
   return response.json();
 }
-async function pollRegistry(manifest, timeout = 180_000) {
+async function pollRegistry(manifest, timeout = 600_000) {
   const until = Date.now() + timeout;
   do {
     const published = await registry(manifest.version);
