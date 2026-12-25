@@ -429,6 +429,135 @@ suite('engine PostgreSQL sync mode (v2 aggregate ledger)', () => {
 		}
 	});
 
+	/** A claude engine on a temp log, a peer's view of its pool rows, and a hook run mid-send. */
+	async function burstFixture(name: string, now: () => number, day: string) {
+		const poolId = randomUUID();
+		const machineId = randomUUID();
+		const store = new PostgresSyncStore(databaseUrl!);
+		const root = await mkdtemp(join(tmpdir(), `chaching-${name}-`));
+		const projectsDir = join(root, 'projects', '-x');
+		const sessionFile = join(projectsDir, 'session.jsonl');
+		await mkdir(projectsDir, { recursive: true });
+		await writeFile(sessionFile, `${claudeAssistantLine('msg_cold', day)}\n`);
+		await store.createPool({ poolId, poolName: name, machineId, machineName: 'nimbus', hostname: 'nimbus' });
+		// Read the pool as another machine does: a machine never loads its own rows back.
+		store.setIdentity(poolId, randomUUID());
+		const cfg = baseConfig(poolId, machineId);
+		cfg.providers.claude = { enabled: true, roots: [root] };
+		cfg.history = { enabled: true, dbPath: join(root, 'history.db') };
+		const engine = createEngine(cfg, now);
+		await engine.ensureStarted();
+		const internal = engine as unknown as {
+			syncStore: PostgresSyncStore;
+			tailFile: (f: string) => Promise<void>;
+			runSyncBurst: (c: chachingConfig) => Promise<void>;
+			pollLocalProviders: (c: chachingConfig) => Promise<void>;
+		};
+		const daySpy = vi.spyOn(internal.syncStore, 'publishDayAggregates');
+		const publishDays = PostgresSyncStore.prototype.publishDayAggregates;
+		return {
+			engine,
+			daySpy,
+			hourSpy: vi.spyOn(internal.syncStore, 'publishHourAggregates'),
+			sessionSpy: vi.spyOn(internal.syncStore, 'publishSessions'),
+			burst: () => internal.runSyncBurst(cfg),
+			poll: () => internal.pollLocalProviders(cfg),
+			use: async (msgId: string) => {
+				await appendFile(sessionFile, `${claudeAssistantLine(msgId, day)}\n`);
+				await internal.tailFile(sessionFile);
+			},
+			/** Run `change` once, after the next burst built its rows and before PostgreSQL has them. */
+			duringNextSend: (change: () => Promise<void>) => {
+				daySpy.mockImplementationOnce(async function (this: PostgresSyncStore, scope, rows) {
+					await change();
+					return publishDays.call(this, scope, rows);
+				});
+			},
+			pool: async () => {
+				const load = await store.loadAggregates(null);
+				return {
+					days: load.dayAggregates.map((row) => ({ requests: row.requests, partial: row.partial })),
+					sessions: load.sessions.map((row) => row.requests)
+				};
+			},
+			close: async () => {
+				engine.dispose();
+				await store.close();
+				await rm(root, { recursive: true, force: true });
+			}
+		};
+	}
+
+	it('a queued row that gains usage while a burst is sending it goes out again in the next burst', { timeout: 30_000 }, async () => {
+		const day = '2026-07-17';
+		const f = await burstFixture('midsend', () => Date.parse(`${day}T10:00:00Z`), day);
+		try {
+			await f.use('msg_queued');
+			f.duringNextSend(async () => {
+				await f.use('msg_during_1');
+				await f.use('msg_during_2');
+				await f.burst(); // an overlapping burst returns without sending or clearing anything
+			});
+			await f.burst();
+			expect(f.engine.stats.providerErrors.sync).toBeFalsy();
+			expect(f.daySpy).toHaveBeenCalledTimes(1);
+			expect(f.engine.snapshot().totals.requests).toBe(4);
+			expect(await f.pool()).toEqual({ days: [{ requests: 2, partial: true }], sessions: [2] });
+
+			// No further usage: the next burst alone must bring the pool up to date.
+			await f.burst();
+			expect(await f.pool()).toEqual({ days: [{ requests: 4, partial: true }], sessions: [4] });
+
+			// Sent once more, not on every burst. (Peers read only recent hours, so check hour rows here.)
+			await f.burst();
+			for (const spy of [f.daySpy, f.hourSpy, f.sessionSpy]) {
+				expect(spy.mock.calls.map(([, rows]) => rows.map((row) => row.requests))).toEqual([[2], [4], []]);
+			}
+		} finally {
+			await f.close();
+		}
+	});
+
+	it('a send that fails halfway keeps every row queued, including one that changed meanwhile', { timeout: 30_000 }, async () => {
+		const day = '2026-07-17';
+		const f = await burstFixture('halfway', () => Date.parse(`${day}T10:00:00Z`), day);
+		try {
+			await f.use('msg_queued');
+			f.duringNextSend(() => f.use('msg_during'));
+			f.sessionSpy.mockRejectedValueOnce(new Error('pg dropped mid-publish'));
+			await f.burst();
+			expect(f.engine.stats.providerErrors.sync).toBeTruthy();
+			expect(await f.pool()).toEqual({ days: [{ requests: 2, partial: true }], sessions: [1] });
+
+			await f.burst();
+			expect(f.engine.stats.providerErrors.sync).toBeFalsy();
+			expect(await f.pool()).toEqual({ days: [{ requests: 3, partial: true }], sessions: [3] });
+		} finally {
+			await f.close();
+		}
+	});
+
+	it('a day frozen while a burst is sending its rows is re-sent as complete', { timeout: 30_000 }, async () => {
+		const day = '2026-07-15';
+		let now = Date.parse(`${day}T23:59:59Z`);
+		const f = await burstFixture('midfreeze', () => now, day);
+		try {
+			await f.use('msg_queued');
+			f.duringNextSend(async () => {
+				now = Date.parse('2026-07-16T00:00:05Z');
+				await f.poll();
+			});
+			await f.burst();
+			expect(f.engine.snapshot().coverage[day]).toBe('frozen');
+			expect((await f.pool()).days).toEqual([{ requests: 2, partial: true }]);
+
+			await f.burst();
+			expect((await f.pool()).days).toEqual([{ requests: 2, partial: false }]);
+		} finally {
+			await f.close();
+		}
+	});
+
 	it('publishes redacted projects, rewrites rows this machine published earlier, and keeps local paths', { timeout: 30_000 }, async () => {
 		const poolId = randomUUID();
 		const kinto = randomUUID();

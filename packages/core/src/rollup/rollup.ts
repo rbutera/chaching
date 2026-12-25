@@ -82,11 +82,11 @@ interface HourState {
 	costUnknownRequests: number;
 }
 
-/** A snapshot of the publish-dirty key sets (see `publishDirtySnapshot`), C3. */
+/** The publish-dirty keys and each one's latest mark (see `publishDirtySnapshot`), C3. */
 export interface PublishDirtySnapshot {
-	days: ReadonlySet<string>;
-	hours: ReadonlySet<string>;
-	sessions: ReadonlySet<string>;
+	days: ReadonlyMap<string, number>;
+	hours: ReadonlyMap<string, number>;
+	sessions: ReadonlyMap<string, number>;
 }
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -177,8 +177,8 @@ export class Rollup {
 		if (![...this.dayModel.values()].some(row => row.model === before.model && row.costUnknownRequests > 0)) this.unknownPriceModels.delete(before.model);
 		this.dirtyAny = true;
 		this.dirtyDayModel.add(dmKey); this.dirtySessions.add(sKey);
-		this.pubDirtyDays.add(dayKey(before.day, before.provider, before.model));
-		this.pubDirtyHours.add(hKey); this.pubDirtySessions.add(sKey);
+		this.markPublishDirty(this.pubDirtyDays, dayKey(before.day, before.provider, before.model));
+		this.markPublishDirty(this.pubDirtyHours, hKey); this.markPublishDirty(this.pubDirtySessions, sKey);
 	}
 
 	/** key: `${day}\u001f${provider}\u001f${model}` */
@@ -216,21 +216,21 @@ export class Rollup {
 	private dirtyAny = false;
 
 	/**
-	 * Publish-dirty sets (independent of the delta-dirty sets above): (day,provider,model),
+	 * Publish-dirty keys (independent of the delta-dirty sets above): (day,provider,model),
 	 * (hour,provider,model), and session keys touched by `add()` since the last
 	 * `clearPublishDirty()`. The pooled engine publishes only these each burst — a
 	 * full-replacement upsert per key, so a failed burst just republishes next time.
+	 * Each key holds the number of its latest mark, so a clear can tell a row that changed
+	 * again while it was being sent from one that did not (C3).
 	 */
-	private pubDirtyDays = new Set<string>();
-	private pubDirtyHours = new Set<string>();
-	private pubDirtySessions = new Set<string>();
+	private pubDirtyDays = new Map<string, number>();
+	private pubDirtyHours = new Map<string, number>();
+	private pubDirtySessions = new Map<string, number>();
+	private pubMarks = 0;
 
-	/**
-	 * Immutable capture of the publish-dirty key sets at a single instant. A caller takes one
-	 * right before it materializes a publish payload, then — on success — clears EXACTLY these
-	 * keys, so a record `add()`ed during the (awaited) publish stays dirty for the next burst
-	 * instead of being wiped by a blanket clear (the publish-dirty success-path race, C3).
-	 */
+	private markPublishDirty(keys: Map<string, number>, key: string): void {
+		keys.set(key, ++this.pubMarks);
+	}
 
 	setCutover(ts: number | null): void {
 		this.cutoverTs = ts;
@@ -263,7 +263,7 @@ export class Rollup {
 	/** Queue every day aggregate of `days` for the next publish burst, changed or not. */
 	markDaysPublishDirty(days: ReadonlySet<string>): void {
 		for (const dm of this.dayModel.values()) {
-			if (days.has(dm.day)) this.pubDirtyDays.add(dayKey(dm.day, dm.provider, dm.model));
+			if (days.has(dm.day)) this.markPublishDirty(this.pubDirtyDays, dayKey(dm.day, dm.provider, dm.model));
 		}
 	}
 
@@ -308,7 +308,7 @@ export class Rollup {
 		dm.cost += cost;
 		dm.costUnknownRequests += unknown;
 		this.dirtyDayModel.add(dmKey);
-		this.pubDirtyDays.add(dayKey(rec.day, rec.provider, rec.model));
+		this.markPublishDirty(this.pubDirtyDays, dayKey(rec.day, rec.provider, rec.model));
 
 		// extras (persisted on freeze, omitted from the snapshot contract)
 		let extra = this.dayModelExtra.get(dmKey);
@@ -333,7 +333,7 @@ export class Rollup {
 		hour.requests++;
 		hour.cost += cost;
 		hour.costUnknownRequests += unknown;
-		this.pubDirtyHours.add(hrKey);
+		this.markPublishDirty(this.pubDirtyHours, hrKey);
 
 		// session index
 		const recSessionKey = sessionKey(rec.provider, rec.sessionId, rec.machineId, rec.accountId);
@@ -363,7 +363,7 @@ export class Rollup {
 		s.lastTs = Math.max(s.lastTs, rec.timestamp);
 		s.modelCounts.set(rec.model, (s.modelCounts.get(rec.model) ?? 0) + 1);
 		this.dirtySessions.add(recSessionKey);
-		this.pubDirtySessions.add(recSessionKey);
+		this.markPublishDirty(this.pubDirtySessions, recSessionKey);
 
 		// totals
 		addTokens(this.totalTokens, rec.tokens);
@@ -481,8 +481,8 @@ export class Rollup {
 		this.dirtyAny = true;
 		this.dirtyDayModel.add(dmKey);
 		this.dirtySessions.add(sKey);
-		this.pubDirtyDays.add(dayKey(target.day, target.provider, target.model));
-		this.pubDirtySessions.add(sKey);
+		this.markPublishDirty(this.pubDirtyDays, dayKey(target.day, target.provider, target.model));
+		this.markPublishDirty(this.pubDirtySessions, sKey);
 		if (this.earliestDay == null || target.day < this.earliestDay) this.earliestDay = target.day;
 		if (this.latestDay == null || target.day > this.latestDay) this.latestDay = target.day;
 		return true;
@@ -674,7 +674,7 @@ export class Rollup {
 	/** Hour aggregates touched since the last `clearPublishDirty()` and within the window. */
 	dirtyHourAggregates(minHourTs: number): HourAgg[] {
 		const out: HourAgg[] = [];
-		for (const key of this.pubDirtyHours) {
+		for (const key of this.pubDirtyHours.keys()) {
 			const hour = this.hourModel.get(key);
 			if (!hour) continue;
 			const agg = this.hourAggregate(key, hour);
@@ -691,7 +691,7 @@ export class Rollup {
 	/** Session summaries touched since the last `clearPublishDirty()`. */
 	dirtySessionSummaries(): SessionSummary[] {
 		const out: SessionSummary[] = [];
-		for (const key of this.pubDirtySessions) {
+		for (const key of this.pubDirtySessions.keys()) {
 			const s = this.sessions.get(key);
 			if (s) out.push(this.sessionSummary(s));
 		}
@@ -704,22 +704,23 @@ export class Rollup {
 	}
 
 	/**
-	 * Capture the publish-dirty key sets as they stand right now. Pair with
-	 * `clearPublishDirty(snapshot)` so a burst clears only what it actually published (C3).
+	 * Capture the publish-dirty keys and their marks as they stand right now, in the same tick
+	 * as building the payload. Pair with `clearPublishDirty(snapshot)` so a burst clears only
+	 * what it actually published (C3).
 	 */
 	publishDirtySnapshot(): PublishDirtySnapshot {
 		return {
-			days: new Set(this.pubDirtyDays),
-			hours: new Set(this.pubDirtyHours),
-			sessions: new Set(this.pubDirtySessions)
+			days: new Map(this.pubDirtyDays),
+			hours: new Map(this.pubDirtyHours),
+			sessions: new Map(this.pubDirtySessions)
 		};
 	}
 
 	/**
 	 * Clear publish-dirty keys after a successful burst. With no argument this drops every
-	 * pending key (the legacy blanket clear); with a `snapshot` it removes ONLY the keys that
-	 * snapshot captured, leaving anything dirtied since (e.g. a record added during the publish
-	 * await) intact for the next burst — the fix for the publish-dirty success-path race (C3).
+	 * pending key (the legacy blanket clear); with a `snapshot` it removes ONLY the keys not
+	 * marked again since that snapshot. A key dirtied during the publish await, new or already
+	 * in the snapshot, stays queued for the next burst — the publish-dirty success-path race (C3).
 	 */
 	clearPublishDirty(snapshot?: PublishDirtySnapshot): void {
 		if (!snapshot) {
@@ -728,9 +729,13 @@ export class Rollup {
 			this.pubDirtySessions.clear();
 			return;
 		}
-		for (const k of snapshot.days) this.pubDirtyDays.delete(k);
-		for (const k of snapshot.hours) this.pubDirtyHours.delete(k);
-		for (const k of snapshot.sessions) this.pubDirtySessions.delete(k);
+		for (const [keys, sent] of [
+			[this.pubDirtyDays, snapshot.days],
+			[this.pubDirtyHours, snapshot.hours],
+			[this.pubDirtySessions, snapshot.sessions]
+		] as const) {
+			for (const [key, mark] of sent) if (keys.get(key) === mark) keys.delete(key);
+		}
 	}
 
 	/**
