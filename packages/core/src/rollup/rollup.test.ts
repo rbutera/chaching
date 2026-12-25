@@ -51,6 +51,24 @@ describe('Rollup publish surface', () => {
 		expect(rollup.allSessionSummaries()).toHaveLength(1);
 	});
 
+	it('clearing a snapshot keeps a key that was marked again after it, and drops it once unchanged', () => {
+		const rollup = new Rollup();
+		rollup.add(record());
+		const sent = rollup.publishDirtySnapshot();
+		rollup.add(record()); // same day, hour and session as the row being sent
+
+		rollup.clearPublishDirty(sent);
+		expect(rollup.dirtyDayAggregates().map((row) => row.requests)).toEqual([2]);
+		expect(rollup.dirtyHourAggregates(0).map((row) => row.requests)).toEqual([2]);
+		expect(rollup.dirtySessionSummaries().map((row) => row.requests)).toEqual([2]);
+
+		const resent = rollup.publishDirtySnapshot();
+		rollup.clearPublishDirty(sent); // a stale snapshot clears nothing newer than itself
+		expect(rollup.hasPublishDirty()).toBe(true);
+		rollup.clearPublishDirty(resent);
+		expect(rollup.hasPublishDirty()).toBe(false);
+	});
+
 	it('buckets hours and honours the retention window floor', () => {
 		const rollup = new Rollup();
 		const early = Date.parse('2026-07-16T10:15:00Z');

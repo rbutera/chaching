@@ -134,7 +134,7 @@
     "packages/core/src/providers/pi/parse.ts": "1e7fa25572fb7581e83d2f592b61e6873d443ad1ae04a9cf74aac992db8dc9fd",
     "packages/core/src/providers/tokenmaxx/sqlite.ts": "b2ee361e230e270fbb0bb0f5c1ae7015ab80fc45a6ef35b9ef358ea7b2f14992",
     "packages/core/src/rollup/blocks.ts": "5e30b000f23e03868ec18b038bb82c95eeed845d5dd4f098a2b58f2294a9554a",
-    "packages/core/src/rollup/rollup.ts": "ff228f0f8b3f5fa766355d2420d69ddeef34879a1ac741ad30428fcaa741e989",
+    "packages/core/src/rollup/rollup.ts": "e6a4f37cf5a666221656fa5ebc1c59b3a50eb41fd2e6c77762321ef72b4c2784",
     "packages/core/src/runtime-assets.ts": "f4d5c359c6fdd291f08c42c81f7928b556a7fd476fa5db6fc4aa8ed09c36d669",
     "packages/core/src/sync/fixtures/pool-v3.sql": "d8c9f1edf2a5d7e20f1c41b9cf9e6dfb701cd5515e2f7c553d38ab6eb5f0cfe1",
     "packages/core/src/sync/manager.ts": "f6e1d8731d83b399c420b112820e4c6f2a0333036fd79f40bea138526bd0bb08",
