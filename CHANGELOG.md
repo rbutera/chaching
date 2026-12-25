@@ -1,3 +1,9 @@
+## 1.19.5 (2026-12-25)
+
+### Other changes
+
+- Sync: send a finished day's rows when serve freezes it \(\#58\) (f2336fc)
+
 ## 1.19.4 (2026-12-22)
 
 ### Other changes
