@@ -361,6 +361,74 @@ suite('engine PostgreSQL sync mode (v2 aggregate ledger)', () => {
 			await store.close();
 		}
 	});
+	it('a day that finishes while serve runs is re-sent as complete, including rows with no new usage', { timeout: 30_000 }, async () => {
+		const poolId = randomUUID();
+		const nimbus = randomUUID();
+		const store = new PostgresSyncStore(databaseUrl!);
+		const root = await mkdtemp(join(tmpdir(), 'chaching-midnight-'));
+		const day = '2026-07-15';
+		let now = Date.parse(`${day}T23:50:00Z`);
+		let engine: ReturnType<typeof createEngine> | null = null;
+		try {
+			await store.createPool({ poolId, poolName: 'midnight', machineId: nimbus, machineName: 'nimbus', hostname: 'nimbus' });
+			// Read the pool as another machine does: a machine never loads its own rows back.
+			store.setIdentity(poolId, randomUUID());
+			const poolRows = async () =>
+				(await store.loadAggregates(null)).dayAggregates
+					.filter((row) => row.day === day)
+					.map((row) => ({ model: row.model, requests: row.requests, partial: row.partial }))
+					.sort((a, b) => a.model.localeCompare(b.model));
+
+			const projectsDir = join(root, 'projects', '-x');
+			await mkdir(projectsDir, { recursive: true });
+			await writeFile(
+				join(projectsDir, 'session.jsonl'),
+				`${claudeAssistantLine('msg_a', day)}\n${claudeAssistantLine('msg_b', day, 'claude-haiku-4-5')}\n`
+			);
+			const cfg = baseConfig(poolId, nimbus);
+			cfg.providers.claude = { enabled: true, roots: [root] };
+			cfg.history = { enabled: true, dbPath: join(root, 'history.db') };
+			engine = createEngine(cfg, () => now);
+			await engine.ensureStarted();
+			const internal = engine as unknown as {
+				runSyncBurst: (c: chachingConfig) => Promise<void>;
+				pollLocalProviders: (c: chachingConfig) => Promise<void>;
+			};
+
+			// Before midnight UTC the day is still running, so its rows are partial.
+			await internal.runSyncBurst(cfg);
+			expect(await poolRows()).toEqual([
+				{ model: 'claude-haiku-4-5', requests: 1, partial: true },
+				{ model: 'claude-opus-4-8', requests: 1, partial: true }
+			]);
+
+			// Midnight passes with no new usage: the regular local poll freezes the day and the
+			// next burst must tell the pool that it is complete.
+			now = Date.parse('2026-07-16T00:15:00Z');
+			await internal.pollLocalProviders(cfg);
+			await internal.runSyncBurst(cfg);
+			expect(engine.stats.providerErrors.sync).toBeFalsy();
+			expect(await poolRows()).toEqual([
+				{ model: 'claude-haiku-4-5', requests: 1, partial: false },
+				{ model: 'claude-opus-4-8', requests: 1, partial: false }
+			]);
+
+			// Sent once, not on every burst.
+			const daySpy = vi.spyOn(PostgresSyncStore.prototype, 'publishDayAggregates');
+			try {
+				await internal.pollLocalProviders(cfg);
+				await internal.runSyncBurst(cfg);
+				expect(daySpy.mock.calls.map(([, rows]) => rows)).toEqual([[]]);
+			} finally {
+				daySpy.mockRestore();
+			}
+		} finally {
+			engine?.dispose();
+			await store.close();
+			await rm(root, { recursive: true, force: true });
+		}
+	});
+
 	it('publishes redacted projects, rewrites rows this machine published earlier, and keeps local paths', { timeout: 30_000 }, async () => {
 		const poolId = randomUUID();
 		const kinto = randomUUID();

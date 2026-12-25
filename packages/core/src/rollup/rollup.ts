@@ -260,6 +260,13 @@ export class Rollup {
 		}
 	}
 
+	/** Queue every day aggregate of `days` for the next publish burst, changed or not. */
+	markDaysPublishDirty(days: ReadonlySet<string>): void {
+		for (const dm of this.dayModel.values()) {
+			if (days.has(dm.day)) this.pubDirtyDays.add(dayKey(dm.day, dm.provider, dm.model));
+		}
+	}
+
 	/** True if `day` is frozen in the DB (and so should be skipped on the live scan). */
 	isFrozenDay(day: string): boolean {
 		return this.frozenDays.has(day);

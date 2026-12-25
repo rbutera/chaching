@@ -739,6 +739,9 @@ class Ingestion {
 			this.historyStore.freezeDays(newDays, aggregates, sessions);
 			// Mark them frozen in-memory too, so a subsequent live tail for these days is skipped.
 			this.rollup.setFrozenDays(newDays);
+			// The pool still holds rows published while these days were running (partial=true), and
+			// a burst sends only dirty rows, so queue the finished days once to publish them complete.
+			this.rollup.markDaysPublishDirty(newDays);
 		} catch (error) {
 			this.providerStatus.recordError('history', error);
 		}
