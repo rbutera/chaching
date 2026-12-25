@@ -1102,8 +1102,11 @@ async function migrate(client: PoolClient): Promise<void> {
 
 /**
  * True when the recorded schema_version equals `version` (checked under the migration lock).
- * Uses `to_regclass` (which returns NULL, never an error, for a missing relation) so probing a
- * not-yet-created table cannot abort the surrounding migration transaction.
+ * Looks the table up in `pg_class` first, so probing a not-yet-created table returns no row
+ * instead of an error that would abort the surrounding migration transaction. Not `to_regclass`:
+ * that answers from the connection's catalog cache, which waiting for the advisory lock does not
+ * refresh, so a client that queued behind the first migration still saw "no table" and ran the
+ * DDL again (`relation "account" already exists`).
  */
 async function schemaVersionAt(client: PoolClient | Pool, version: number): Promise<boolean> {
 	const recorded = await readSchemaVersion(client);
@@ -1112,8 +1115,13 @@ async function schemaVersionAt(client: PoolClient | Pool, version: number): Prom
 }
 
 async function readSchemaVersion(client: PoolClient | Pool): Promise<number | null> {
-	const exists = await client.query(`SELECT to_regclass('${SCHEMA}.schema_version') AS reg`);
-	if (!exists.rows[0]?.reg) return null;
+	const exists = await client.query(
+		`SELECT 1 FROM pg_catalog.pg_class c
+		 JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+		 WHERE n.nspname = $1 AND c.relname = 'schema_version'`,
+		[SCHEMA]
+	);
+	if (exists.rowCount === 0) return null;
 	const result = await client.query(`SELECT version FROM ${SCHEMA}.schema_version WHERE id = 1`);
 	return result.rows[0] ? Number(result.rows[0].version) : null;
 }
