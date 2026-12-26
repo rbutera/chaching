@@ -1,3 +1,10 @@
+## 1.19.6 (2026-12-26)
+
+### Other changes
+
+- Sync: keep a row queued when it changes while a burst is sending it \(\#59\) (98afb7b)
+- Sync: let several clients set up a new database at the same time \(\#60\) (4d38a01)
+
 ## 1.19.5 (2026-12-25)
 
 ### Other changes
