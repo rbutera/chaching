@@ -276,6 +276,44 @@ suite('PostgresSyncStore aggregate ledger', () => {
 		}
 	});
 
+	it('clients opening a brand-new database at the same time all succeed', { timeout: 30_000 }, async () => {
+		// Own database: the race exists only while chaching_sync does not exist yet.
+		const databaseName = `chaching_first_open_${randomUUID().replaceAll('-', '')}`;
+		const admin = new Pool({ connectionString: databaseUrl });
+		await admin.query(`CREATE DATABASE ${databaseName}`);
+		const target = new URL(databaseUrl!);
+		target.pathname = `/${databaseName}`;
+		const db = new Pool({ connectionString: target.href });
+		const stores = Array.from({ length: 3 }, () => new PostgresSyncStore(target.href));
+		try {
+			// Hold the migration lock until every client has seen "no schema" and queued behind it,
+			// so all but the first recheck the version right after another client migrated.
+			const gate = await db.connect();
+			let opens: Promise<PromiseSettledResult<void>[]>;
+			try {
+				await gate.query('BEGIN');
+				await gate.query(`SELECT pg_advisory_xact_lock(hashtextextended('chaching-sync-schema-v2', 0))`);
+				opens = Promise.allSettled(stores.map(store => store.open()));
+				await expect.poll(async () => (await db.query(
+					`SELECT count(*)::int AS n FROM pg_locks
+					 WHERE locktype = 'advisory' AND NOT granted
+					   AND database = (SELECT oid FROM pg_database WHERE datname = current_database())`
+				)).rows[0].n, { timeout: 10_000 }).toBe(stores.length);
+			} finally {
+				await gate.query('ROLLBACK');
+				gate.release();
+			}
+			const failures = (await opens).flatMap(result => result.status === 'rejected' ? [String(result.reason)] : []);
+			expect(failures).toEqual([]);
+			expect((await db.query('SELECT version FROM chaching_sync.schema_version')).rows).toEqual([{ version: 6 }]);
+		} finally {
+			await Promise.all(stores.map(store => store.close()));
+			await db.end();
+			await admin.query(`DROP DATABASE IF EXISTS ${databaseName}`);
+			await admin.end();
+		}
+	});
+
 	it('C9 — records schema_version and a fresh open succeeds via the version fast-path', { timeout: 30_000 }, async () => {
 		const store1 = new PostgresSyncStore(databaseUrl!, randomUUID(), randomUUID());
 		const store2 = new PostgresSyncStore(databaseUrl!, randomUUID(), randomUUID());
